@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "322101981298",
+    "project_id": "ekolia-2cc03",
+    "storage_bucket": "ekolia-2cc03.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:322101981298:android:798a10d20f448fa09cd2eb",
+        "android_client_info": {
+          "package_name": "com.example.ekolia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPYlGBWV-bp_yjTjPXDJLSbgrZGyFPTV8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

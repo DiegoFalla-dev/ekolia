@@ -1,0 +1,28 @@
+{
+	"flutter": {
+		"platforms": {
+			"android": {
+				"default": {
+					"projectId": "ekolia-2cc03",
+					"appId": "1:322101981298:android:798a10d20f448fa09cd2eb",
+					"fileOutput": "android/app/google-services.json"
+				}
+			},
+			"dart": {
+				"lib/firebase_options.dart": {
+					"projectId": "ekolia-2cc03",
+					"configurations": {
+						"android": "1:322101981298:android:798a10d20f448fa09cd2eb",
+						"ios": "1:322101981298:ios:5460fcfa7f9b53879cd2eb",
+						"macos": "1:322101981298:ios:5460fcfa7f9b53879cd2eb",
+						"web": "1:322101981298:web:0e59d609b1ce99af9cd2eb",
+						"windows": "1:322101981298:web:5aabf2b58bab83029cd2eb"
+					}
+				}
+			}
+		}
+	},
+	"firestore": {
+		"rules": "firestore.rules"
+	}
+}
