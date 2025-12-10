@@ -34,8 +34,30 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   AuthNotifier(this._prefs, this._firebaseAuth, this._firestore) : super(const AuthState()) {
     _restoreGuest();
-    _sub = _firebaseAuth.authStateChanges().listen((fbUser) {
+    _sub = _firebaseAuth.authStateChanges().listen((fbUser) async {
       if (fbUser != null) {
+        // Try to load full profile from Firestore
+        try {
+          final docSnap = await _firestore.getUserProfile(fbUser.uid);
+          if (docSnap.exists) {
+            final profile = docSnap.data();
+            if (profile != null) {
+              state = AuthState(user: User(
+                id: fbUser.uid,
+                firstName: profile['firstName'] as String? ?? '',
+                lastName: profile['lastName'] as String? ?? '',
+                email: fbUser.email ?? '',
+                country: profile['country'] as String? ?? '',
+                birthDate: profile['birthDate'] != null ? DateTime.tryParse(profile['birthDate'] as String) : null,
+                gender: profile['gender'] as String?,
+              ));
+              return;
+            }
+          }
+        } catch (e) {
+          // ignore: avoid_print
+          print('Error loading profile from Firestore: $e');
+        }
         state = AuthState(user: _mapFbUser(fbUser));
       } else {
         // if there is a guest stored, keep it; otherwise clear
@@ -68,6 +90,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final cred = await _firebaseAuth.signInWithEmail(email, password);
       final fbUser = cred.user;
       if (fbUser != null) {
+        // Try to load full profile from Firestore
+        try {
+          final docSnap = await _firestore.getUserProfile(fbUser.uid);
+          if (docSnap.exists) {
+            final profile = docSnap.data();
+            if (profile != null) {
+              state = AuthState(user: User(
+                id: fbUser.uid,
+                firstName: profile['firstName'] as String? ?? '',
+                lastName: profile['lastName'] as String? ?? '',
+                email: fbUser.email ?? '',
+                country: profile['country'] as String? ?? '',
+                birthDate: profile['birthDate'] != null ? DateTime.tryParse(profile['birthDate'] as String) : null,
+                gender: profile['gender'] as String?,
+              ));
+              return true;
+            }
+          }
+        } catch (e) {
+          // ignore: avoid_print
+          print('Error loading profile from Firestore: $e');
+        }
         state = AuthState(user: _mapFbUser(fbUser));
         return true;
       }
@@ -103,13 +147,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final cred = await _firebaseAuth.registerWithEmail(email, password);
       final fbUser = cred.user;
       if (fbUser != null) {
-        state = AuthState(user: _mapFbUser(fbUser));
+        // Create user object with provided data
+        final user = User(
+          id: fbUser.uid,
+          firstName: firstName ?? '',
+          lastName: lastName ?? '',
+          email: fbUser.email ?? '',
+          country: country ?? '',
+          birthDate: birthDate,
+          gender: gender,
+        );
+        state = AuthState(user: user);
+        
         // persist profile to Firestore
         try {
           final profile = <String, dynamic>{
             'uid': fbUser.uid,
             'email': fbUser.email ?? '',
-            'firstName': firstName ?? fbUser.displayName ?? '',
+            'firstName': firstName ?? '',
             'lastName': lastName ?? '',
             'country': country ?? '',
             'gender': gender ?? '',

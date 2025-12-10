@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/challenge.dart';
-import '../../screens/tabs/challenges_tab.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/local_storage_provider.dart';
+import '../../providers/challenges_provider.dart';
 
 class ChallengeDetail extends ConsumerWidget {
   final Challenge challenge;
@@ -11,7 +10,13 @@ class ChallengeDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // theme reference available if needed
+    final challengeState = ref.watch(challengesProvider);
+    final progress = challengeState.items.firstWhere(
+      (c) => c.challenge.id == challenge.id,
+      orElse: () => ChallengeProgress(challenge: challenge),
+    );
+    final status = progress.status;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Volver a retos')),
       body: SingleChildScrollView(
@@ -62,31 +67,49 @@ class ChallengeDetail extends ConsumerWidget {
             Row(children: [
               Expanded(
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green[700]),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: status == ChallengeStatus.completed
+                        ? Colors.grey
+                        : (status == ChallengeStatus.enrolled ? Colors.orange[700] : Colors.green[700]),
+                  ),
                   onPressed: () async {
-                    // enroll
                     final auth = ref.read(authProvider);
                     final user = auth.user;
                     if (user == null || user.isGuest) {
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Debes registrarte para inscribirte en retos')));
                       return;
                     }
-                    // Guardado local y cola de sincronización diferida
-                    final local = ref.read(localStorageServiceProvider);
-                    // ignore: avoid_print
-                    print('ChallengeDetail.enroll (local): uid=${user.id} challengeId=${challenge.id}');
-                    await local.saveChallengeEnroll(user.id, challenge.id, {
-                      'title': challenge.title,
-                      'points': challenge.points,
-                      'frequency': challenge.frequency,
-                      'status': 'enrolled',
-                    });
-                    await local.incrementPendingPoints(user.id, challenge.points);
+
+                    final notifier = ref.read(challengesProvider.notifier);
+
+                    if (status == ChallengeStatus.completed) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ya completaste este reto.')));
+                      return;
+                    }
+
+                    if (status == ChallengeStatus.enrolled) {
+                      await notifier.complete(challenge.id);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reto completado. Insignia obtenida.')));
+                    } else {
+                      await notifier.enroll(challenge);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Inscrito en el reto.')));
+                    }
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Inscrito en el reto (local). Se sincronizará al salir.')));
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChallengesTab(initialFilter: 3)));
+                    Navigator.of(context).pop();
                   },
-                  child: const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Inscribirme en este reto')),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      status == ChallengeStatus.completed
+                          ? 'Completado'
+                          : status == ChallengeStatus.enrolled
+                              ? 'Marcar como completado'
+                              : 'Inscribirme en este reto',
+                    ),
+                  ),
                 ),
               ),
             ]),

@@ -53,4 +53,80 @@ class FirestoreService {
       rethrow;
     }
   }
+
+  /// Guarda una actividad del usuario en Firestore
+  Future<String> saveActivity(String uid, Map<String, dynamic> activityData) async {
+    final data = Map<String, dynamic>.from(activityData);
+    // Persist a concrete timestamp to avoid nulls when ordering
+    try {
+      final parsed = data['createdAt'];
+      if (parsed is String) {
+        data['createdAt'] = DateTime.parse(parsed);
+      } else if (parsed is! DateTime) {
+        data['createdAt'] = DateTime.now();
+      }
+    } catch (_) {
+      data['createdAt'] = DateTime.now();
+    }
+    
+    try {
+      final doc = await _db.collection('users').doc(uid).collection('activities').add(data);
+      print('Activity saved to Firestore with ID: ${doc.id}');
+      return doc.id;
+    } on FirebaseException catch (e) {
+      print('Error saving activity: code=${e.code} message=${e.message}');
+      rethrow;
+    } catch (e) {
+      print('Error saving activity: $e');
+      rethrow;
+    }
+  }
+
+  /// Obtiene todas las actividades del usuario
+  Future<List<Map<String, dynamic>>> getUserActivities(String uid) async {
+    final snapshot = await _db
+        .collection('users')
+        .doc(uid)
+        .collection('activities')
+        .orderBy('createdAt', descending: true)
+        .get();
+    return snapshot.docs.map((doc) => {'id': doc.id, ...doc.data()}).toList();
+  }
+
+  /// Actualiza o crea un reto del usuario con su progreso
+  Future<void> saveUserChallenge(String uid, String challengeId, Map<String, dynamic> progressData) async {
+    await _db
+        .collection('users')
+        .doc(uid)
+        .collection('challenges')
+        .doc(challengeId)
+        .set(progressData, SetOptions(merge: true));
+  }
+
+  /// Obtiene todos los retos del usuario
+  Future<Map<String, Map<String, dynamic>>> getUserChallenges(String uid) async {
+    final snapshot = await _db.collection('users').doc(uid).collection('challenges').get();
+    final map = <String, Map<String, dynamic>>{};
+    for (final doc in snapshot.docs) {
+      map[doc.id] = doc.data();
+    }
+    return map;
+  }
+
+  /// Actualiza el ranking del usuario en su perfil
+  Future<void> updateUserRanking(String uid, int ranking) async {
+    await _db.collection('users').doc(uid).update({
+      'ranking': ranking,
+      'lastRankingUpdate': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Obtiene todos los usuarios ordenados por puntos para calcular ranking
+  Future<List<Map<String, dynamic>>> getAllUsersForRanking() async {
+    final snapshot = await _db
+        .collection('users')
+        .orderBy('points', descending: true)
+        .get();
+    return snapshot.docs.map((doc) => {'uid': doc.id, ...doc.data()}).toList();
+  }
 }

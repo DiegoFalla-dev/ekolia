@@ -12,8 +12,11 @@ class ThemeNotifier extends StateNotifier<ThemeMode> {
 		final mode = await _prefs.getThemeMode();
 		if (mode == 'light') {
 		  state = ThemeMode.light;
-		} else if (mode == 'dark') state = ThemeMode.dark;
-		else state = ThemeMode.system;
+		} else if (mode == 'dark') {
+		  state = ThemeMode.dark;
+		} else {
+		  state = ThemeMode.system;
+		}
 	}
 
 	Future<void> setTheme(ThemeMode mode) async {

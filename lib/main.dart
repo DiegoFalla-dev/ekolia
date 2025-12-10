@@ -29,14 +29,30 @@ class MyApp extends ConsumerWidget {
       themeMode: themeMode,
       locale: locale,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.green,
+          brightness: Brightness.light,
+        ),
         brightness: Brightness.light,
         useMaterial3: true,
+        cardColor: Colors.white,
+        scaffoldBackgroundColor: Colors.grey[50],
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green, brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.greenAccent,
+          brightness: Brightness.dark,
+        ),
         brightness: Brightness.dark,
         useMaterial3: true,
+        cardColor: Colors.grey[900],
+        scaffoldBackgroundColor: Colors.black,
+        textTheme: TextTheme(
+          bodyLarge: const TextStyle(color: Colors.white),
+          bodyMedium: const TextStyle(color: Colors.white70),
+          titleLarge: const TextStyle(color: Colors.white),
+          titleMedium: const TextStyle(color: Colors.white),
+        ),
       ),
       localizationsDelegates: const [
         AppLocalizations.delegate,

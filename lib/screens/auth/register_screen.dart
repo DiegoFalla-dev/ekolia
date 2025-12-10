@@ -23,6 +23,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
 
+  static const _countries = [
+    'Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia',
+    'Costa Rica', 'Cuba', 'Ecuador', 'El Salvador', 'España',
+    'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá',
+    'Paraguay', 'Perú', 'Puerto Rico', 'República Dominicana',
+    'Uruguay', 'Venezuela', 'Estados Unidos', 'Canadá',
+    'Alemania', 'Francia', 'Italia', 'Portugal', 'Reino Unido',
+    'Otro'
+  ];
+
   @override
   void dispose() {
     _firstNameController.dispose();
@@ -43,6 +53,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       lastDate: now,
     );
     setState(() => _birthDate = res);
+  }
+
+  Future<void> _pickCountry() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) {
+        return ListView.builder(
+          itemCount: _countries.length,
+          itemBuilder: (context, index) {
+            final country = _countries[index];
+            return ListTile(
+              title: Text(country),
+              onTap: () => Navigator.pop(context, country),
+            );
+          },
+        );
+      },
+    );
+    if (selected != null) {
+      _countryController.text = selected;
+    }
   }
 
   @override
@@ -77,6 +108,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               TextFormField(
                 controller: _countryController,
                 decoration: const InputDecoration(labelText: 'País'),
+                readOnly: true,
+                onTap: _pickCountry,
                 validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
               ),
               const SizedBox(height: 12),
@@ -125,12 +158,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ? null
                       : () async {
                           if (!_formKey.currentState!.validate()) return;
+                          if (_birthDate == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Selecciona tu fecha de nacimiento')),
+                            );
+                            return;
+                          }
+                          if (_gender == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Selecciona tu género')),
+                            );
+                            return;
+                          }
                           setState(() => _isLoading = true);
                           final success = await ref
                               .read(authProvider.notifier)
                               .registerWithEmail(
                                 email: _emailController.text.trim(),
                                 password: _passwordController.text,
+                                firstName: _firstNameController.text.trim(),
+                                lastName: _lastNameController.text.trim(),
+                                country: _countryController.text.trim(),
+                                birthDate: _birthDate,
+                                gender: _gender,
                               );
                           if (!mounted) return;
                           final current = ref.read(authProvider);

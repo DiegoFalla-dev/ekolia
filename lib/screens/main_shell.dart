@@ -30,7 +30,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     final s = AppLocalizations.of(context);
     String titleText;
     if (user != null) {
-      final name = user.isGuest ? (s?.guest ?? 'Invitado') : (user.firstName.isNotEmpty ? user.firstName : user.email);
+      final name = user.displayName();
       titleText = s?.helloUser(name) ?? '¡Hola $name!';
     } else {
       titleText = s?.appTitle ?? 'Ekolia';

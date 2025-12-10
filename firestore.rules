@@ -11,10 +11,18 @@ service cloud.firestore {
     match /users/{userId} {
       // The owner can read and write their own profile
       allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      // Allow all authenticated users to read user profiles for ranking
+      allow read: if request.auth != null;
 
       // Subcollection for the user's enrolled challenges
       match /challenges/{challengeId} {
         // Only the owning authenticated user may read/write their challenges
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Subcollection for the user's activities
+      match /activities/{activityId} {
+        // Only the owning authenticated user may read/write their activities
         allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       }
     }

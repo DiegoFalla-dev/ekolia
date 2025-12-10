@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/challenges_provider.dart';
 
-class AchievementsTab extends StatelessWidget {
+class AchievementsTab extends ConsumerWidget {
   const AchievementsTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(challengesProvider);
+    final unlocked = state.badges;
     final locked = List.generate(4, (i) => 'Badge bloqueado ${i + 1}');
-    final unlocked = List.generate(2, (i) => 'Badge desbloqueado ${i + 1}');
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(

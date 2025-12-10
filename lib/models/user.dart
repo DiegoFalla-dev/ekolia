@@ -19,6 +19,13 @@ class User {
     this.isGuest = false,
   });
 
+  /// Returns full name (firstName + lastName) or email as fallback
+  String displayName() {
+    if (isGuest) return firstName;
+    final full = '${firstName.trim()} ${lastName.trim()}'.trim();
+    return full.isNotEmpty ? full : email;
+  }
+
   factory User.guest(String name) => User(
         id: 'guest',
         firstName: name,
